@@ -11,6 +11,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -23,7 +25,36 @@ import androidx.compose.ui.unit.sp
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { MaterialTheme { GameScreen() } }
+        setContent {
+            MaterialTheme {
+                var online by remember {
+                    mutableStateOf(
+                        getSharedPreferences("zjh", MODE_PRIVATE).getString("mode", "online") == "online"
+                    )
+                }
+                if (online) {
+                    OnlineScreen(onOffline = {
+                        getSharedPreferences("zjh", MODE_PRIVATE).edit().putString("mode", "offline").apply()
+                        online = false
+                    })
+                } else {
+                    OfflineScreen(onOnline = {
+                        getSharedPreferences("zjh", MODE_PRIVATE).edit().putString("mode", "online").apply()
+                        online = true
+                    })
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun OfflineScreen(onOnline: () -> Unit) {
+    Box {
+        GameScreen()
+        IconButton(onClick = onOnline, Modifier.padding(12.dp).background(Color.Black.copy(0.4f), androidx.compose.foundation.shape.CircleShape)) {
+            Text("🌐", color = Color.White, fontSize = 18.sp)
+        }
     }
 }
 
