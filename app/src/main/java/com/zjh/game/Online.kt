@@ -361,13 +361,13 @@ fun OnlineRoomScreen(model: OnlineModel) {
                 // 阶段按钮
                 if (phase == "waiting") {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        if (mySeat >= 0) {
+                        if (mySeat >= 0 && !isOwner) {
                             val s = if (mySeat < seats.length()) seats.optJSONObject(mySeat) else null
                             val ready = s?.optBoolean("ready") ?: false
                             OpBtn(if (ready) "取消准备" else "准备", Color(0xFF388E3C), Modifier.weight(1f)) {
                                 model.act("room.ready", JSONObject().put("ready", !ready))
                             }
-                        } else {
+                        } else if (mySeat < 0) {
                             OpBtn("坐下", Color(0xFF1976D2), Modifier.weight(1f)) {
                                 var idx = 0
                                 for (i in 0 until seats.length()) if (seats.isNull(i)) { idx = i; break }
